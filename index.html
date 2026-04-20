@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARŌMA CAFE — Menu</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #f5f0e8;
+    --warm-white: #faf7f2;
+    --espresso: #1a0f07;
+    --coffee: #3d1f0d;
+    --caramel: #c8833a;
+    --gold: #d4a853;
+    --light-brown: #8b5e3c;
+    --fog: rgba(245,240,232,0.07);
+    --border: rgba(200,131,58,0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--espresso);
+    color: var(--cream);
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.4;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 60px 24px 40px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 1px;
+    background: var(--gold);
+    margin: 24px auto 0;
+  }
+  .logo-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 90px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .logo-ring::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 0.5px solid rgba(212,168,83,0.3);
+    border-radius: 50%;
+  }
+  .logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: var(--gold);
+    line-height: 1.3;
+    text-align: center;
+  }
+  .logo-text span {
+    display: block;
+    font-size: 0.55rem;
+    letter-spacing: 3px;
+    font-weight: 400;
+    opacity: 0.7;
+  }
+  .header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.4rem, 7vw, 4rem);
+    font-weight: 300;
+    letter-spacing: 8px;
+    color: var(--cream);
+    text-transform: uppercase;
+  }
+  .header h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+  .header-sub {
+    font-size: 0.7rem;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.4);
+    margin-top: 8px;
+  }
+
+  /* Lang toggle */
+  .lang-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 200;
+    display: flex;
+    gap: 2px;
+    background: rgba(26,15,7,0.8);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    padding: 4px;
+    backdrop-filter: blur(10px);
+  }
+  .lang-btn {
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: none;
+    background: transparent;
+    color: rgba(245,240,232,0.5);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .lang-btn.active {
+    background: var(--caramel);
+    color: var(--espresso);
+  }
+
+  /* Category nav */
+  .cat-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 20px 20px;
+    scrollbar-width: none;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .cat-nav::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    white-space: nowrap;
+    padding: 9px 20px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: rgba(245,240,232,0.55);
+    font-family: 'Outfit', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .cat-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .cat-btn.active {
+    background: var(--caramel);
+    border-color: var(--caramel);
+    color: var(--espresso);
+    font-weight: 600;
+  }
+
+  /* Main layout */
+  .menu-body {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 20px 80px;
+  }
+
+  /* Section */
+  .menu-section { display: none; animation: fadeIn 0.4s ease; }
+  .menu-section.visible { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Sub-section header */
+  .sub-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 40px 0 20px;
+  }
+  .sub-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    font-style: italic;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+  .sub-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .sub-note {
+    font-size: 0.7rem;
+    color: rgba(245,240,232,0.35);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+    margin-top: -12px;
+  }
+
+  /* Menu item */
+  .item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 14px 0;
+    border-bottom: 1px solid rgba(200,131,58,0.08);
+    gap: 16px;
+    transition: background 0.2s;
+  }
+  .item:last-child { border-bottom: none; }
+  .item:hover { background: rgba(200,131,58,0.03); margin: 0 -12px; padding-left: 12px; padding-right: 12px; border-radius: 4px; }
+
+  .item-left { flex: 1; }
+  .item-name {
+    font-size: 0.92rem;
+    font-weight: 400;
+    color: var(--cream);
+    letter-spacing: 0.3px;
+    line-height: 1.3;
+  }
+  .item-name-gr {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+  }
+  .item-desc {
+    font-size: 0.73rem;
+    color: rgba(245,240,232,0.38);
+    margin-top: 3px;
+    line-height: 1.5;
+    letter-spacing: 0.2px;
+  }
+
+  .item-right { text-align: right; flex-shrink: 0; }
+  .item-price {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    font-weight: 400;
+    color: var(--caramel);
+  }
+  .item-price-multi {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+  .price-tag {
+    font-size: 0.68rem;
+    color: rgba(245,240,232,0.35);
+    letter-spacing: 0.5px;
+  }
+  .price-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    color: var(--caramel);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 40px 20px 20px;
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(245,240,232,0.2);
+  }
+  .footer::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--border);
+    margin: 0 auto 16px;
+  }
+
+  @media (max-width: 480px) {
+    .header h1 { letter-spacing: 4px; }
+    .cat-btn { padding: 8px 14px; font-size: 0.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Language Toggle -->
+<div class="lang-toggle">
+  <button class="lang-btn active" onclick="setLang('gr', this)">ΕΛ</button>
+  <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <div class="logo-ring">
+    <div class="logo-text">ARŌMA<span>CAFE</span></div>
+  </div>
+  <h1>AR<em>Ō</em>MA</h1>
+  <p class="header-sub" data-gr="Καλωσήρθατε" data-en="Welcome">Καλωσήρθατε</p>
+</header>
+
+<!-- Category Nav -->
+<nav class="cat-nav">
+  <button class="cat-btn active" onclick="showCat('coffee', this)" data-gr="☕ Καφές & Ροφήματα" data-en="☕ Coffee & Drinks">☕ Καφές & Ροφήματα</button>
+  <button class="cat-btn" onclick="showCat('tea', this)" data-gr="🍵 Τσάι" data-en="🍵 Tea">🍵 Τσάι</button>
+  <button class="cat-btn" onclick="showCat('beer', this)" data-gr="🍺 Μπίρες" data-en="🍺 Beers">🍺 Μπίρες</button>
+  <button class="cat-btn" onclick="showCat('wine', this)" data-gr="🍷 Κρασιά" data-en="🍷 Wines">🍷 Κρασιά</button>
+  <button class="cat-btn" onclick="showCat('cocktails', this)" data-gr="🍸 Cocktails & Spirits" data-en="🍸 Cocktails & Spirits">🍸 Cocktails & Spirits</button>
+</nav>
+
+<main class="menu-body">
+
+  <!-- ══════════════ COFFEE ══════════════ -->
+  <div id="coffee" class="menu-section visible">
+
+    <div class="sub-header"><h2 data-gr="Καφές" data-en="Coffee">Καφές</h2></div>
+    <p class="sub-note" data-gr="Freddo Espresso / Freddo Cappuccino σερβίρονται και με μονοποικιλιακό +0,10€" data-en="Freddo Espresso / Freddo Cappuccino also available single-origin +0.10€">Freddo Espresso / Freddo Cappuccino σερβίρονται και με μονοποικιλιακό +0,10€</p>
+
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Espresso</div></div><div class="item-right"><span class="item-price">3,20 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Espresso doppio <span style="font-size:0.8rem;opacity:0.6">(διπλό)</span></div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Espresso Freddo</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Cappuccino Freddo</div></div><div class="item-right"><span class="item-price">4,30 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Ελληνικός μονός (στη χόβολη)" data-en="Greek Coffee single (on embers)">Ελληνικός μονός (στη χόβολη)</div></div><div class="item-right"><span class="item-price">3,20 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Ελληνικός διπλός (στη χόβολη)" data-en="Greek Coffee double (on embers)">Ελληνικός διπλός (στη χόβολη)</div></div><div class="item-right"><span class="item-price">3,80 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Νες" data-en="Nescafé">Νες</div></div><div class="item-right"><span class="item-price">3,80 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Φραπέ" data-en="Frappé">Φραπέ</div></div><div class="item-right"><span class="item-price">3,80 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Γαλλικός" data-en="Filter Coffee">Γαλλικός</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Cappuccino</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Cappuccino doppio <span style="font-size:0.8rem;opacity:0.6">(διπλό)</span></div></div><div class="item-right"><span class="item-price">4,60 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Cappuccino latte</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Cappuccino Freddo Κρέμα</div></div><div class="item-right"><span class="item-price">5,20 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Affogato</div></div><div class="item-right"><span class="item-price">4,80 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Irish Coffee</div></div><div class="item-right"><span class="item-price">5,40 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Φραπέ Παγωτό" data-en="Frappé Ice Cream">Φραπέ Παγωτό</div></div><div class="item-right"><span class="item-price">5,40 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Flat White</div></div><div class="item-right"><span class="item-price">4,80 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Freddo Παγωτό" data-en="Freddo Ice Cream">Freddo Παγωτό</div></div><div class="item-right"><span class="item-price">5,20 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:36px"><h2 data-gr="Σοκολάτα" data-en="Chocolate">Σοκολάτα</h2></div>
+    <p class="sub-note" data-gr="Κρύα · Ζεστή" data-en="Cold · Hot">Κρύα · Ζεστή</p>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σοκολάτα Ζεστή" data-en="Hot Chocolate">Σοκολάτα Ζεστή</div></div><div class="item-right"><span class="item-price">4,90 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σοκολάτα Λευκή Ζεστή" data-en="Hot White Chocolate">Σοκολάτα Λευκή Ζεστή</div></div><div class="item-right"><span class="item-price">5,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σοκολάτα Βιεννουά Ζεστή" data-en="Hot Viennese Chocolate">Σοκολάτα Βιεννουά Ζεστή</div></div><div class="item-right"><span class="item-price">5,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Κακάο" data-en="Cocoa">Κακάο</div></div><div class="item-right"><span class="item-price">4,20 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Mochaccino</div></div><div class="item-right"><span class="item-price">5,40 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σοκολάτα Κρύα" data-en="Cold Chocolate"><span data-gr="Σοκολάτα Κρύα" data-en="Cold Chocolate">Σοκολάτα Κρύα</span></div><div class="item-desc" data-gr="+Γεύση (Καραμέλα-Φουντούκι-Φράουλα) 5,20€" data-en="+Flavour (Caramel-Hazelnut-Strawberry) 5.20€">+Γεύση (Καραμέλα-Φουντούκι-Φράουλα) 5,20€</div></div><div class="item-right"><span class="item-price">4,90 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σοκολάτα Λευκή Κρύα" data-en="Cold White Chocolate">Σοκολάτα Λευκή Κρύα</div></div><div class="item-right"><span class="item-price">5,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σοκολάτα Κρύα Βιεννουά" data-en="Cold Viennese Chocolate">Σοκολάτα Κρύα Βιεννουά</div></div><div class="item-right"><span class="item-price">5,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Biscolatto Freddo</div></div><div class="item-right"><span class="item-price">5,40 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Mochaccino Κρύο</div></div><div class="item-right"><span class="item-price">5,40 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Milkshake <span style="opacity:0.5">(Σοκολάτα · Φράουλα)</span></div></div><div class="item-right"><span class="item-price">6,50 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:36px"><h2 data-gr="Χυμοί" data-en="Juices">Χυμοί</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Amita</div><div class="item-desc" data-gr="Πορτοκάλι · Ροδάκινο · Λεμόνι · Βύσσινο · Μπανάνα · Ανανάς · Ανάμεικτο" data-en="Orange · Peach · Lemon · Cherry · Banana · Pineapple · Mixed">Πορτοκάλι · Ροδάκινο · Λεμόνι · Βύσσινο · Μπανάνα · Ανανάς · Ανάμεικτο</div></div><div class="item-right"><span class="item-price">3,80 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Φυσικός Χυμός Πορτοκάλι" data-en="Fresh Orange Juice">Φυσικός Χυμός Πορτοκάλι</div></div><div class="item-right"><span class="item-price">5,30 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Φυσικός Χυμός Ανάμεικτος" data-en="Fresh Mixed Juice"><span data-gr="Φυσικός Χυμός Ανάμεικτος" data-en="Fresh Mixed Juice">Φυσικός Χυμός Ανάμεικτος</span></div><div class="item-desc" data-gr="Φρούτα εποχής · Δυόσμος" data-en="Seasonal fruits · Mint">Φρούτα εποχής · Δυόσμος</div></div><div class="item-right"><span class="item-price">6,50 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:36px"><h2 data-gr="Αναψυκτικά" data-en="Soft Drinks">Αναψυκτικά</h2></div>
+    <p class="sub-note" data-gr="+στυμμένο λεμόνι 0,30€" data-en="+fresh lemon 0.30€">+στυμμένο λεμόνι 0,30€</p>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Παραδοσιακά σπιτικά αναψυκτικά" data-en="Traditional Homemade Sodas"><span data-gr="Παραδοσιακά σπιτικά αναψυκτικά" data-en="Traditional Homemade Sodas">Παραδοσιακά σπιτικά αναψυκτικά</span></div><div class="item-desc" data-gr="Ροδάκινο · Φράουλα · Λεμόνι Ρόδι · Μήλο Λεμόνι" data-en="Peach · Strawberry · Lemon Pomegranate · Apple Lemon">Ροδάκινο · Φράουλα · Λεμόνι Ρόδι · Μήλο Λεμόνι</div></div><div class="item-right"><span class="item-price">4,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Πορτοκαλάδα Μπλε" data-en="Blue Orangeade">Πορτοκαλάδα Μπλε</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Πορτοκαλάδα Κόκκινη" data-en="Red Orangeade">Πορτοκαλάδα Κόκκινη</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Λεμονίτα" data-en="Lemonade">Λεμονίτα</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Sprite</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σόδα" data-en="Soda Water">Σόδα</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τόνικ" data-en="Tonic Water">Τόνικ</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Coca-Cola</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Coca-Cola Zero</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Pink Grapefruit Soda</div></div><div class="item-right"><span class="item-price">4,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Ginger Beer</div></div><div class="item-right"><span class="item-price">4,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Νερό Εμφιαλωμένο" data-en="Bottled Water">Νερό Εμφιαλωμένο</div></div><div class="item-right"><span class="item-price">0,60 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Ανθρακούχο Ξυνόνερο Φλωρίνης" data-en="Sparkling Mineral Water Florinis">Ανθρακούχο Ξυνόνερο Φλωρίνης</div></div><div class="item-right"><span class="item-price">3,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Redbull</div></div><div class="item-right"><span class="item-price">5,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Μηλοκλέφτης" data-en="Milokleftis (Apple drink)">Μηλοκλέφτης</div></div><div class="item-right"><span class="item-price">4,50 €</span></div></div>
+  </div>
+
+  <!-- ══════════════ TEA ══════════════ -->
+  <div id="tea" class="menu-section">
+    <div class="sub-header"><h2 data-gr="Τσάι" data-en="Tea">Τσάι</h2></div>
+    <p class="sub-note" data-gr="+αγνό μέλι πελάτης 0,30€  ·  +στυμμένο λεμόνι 0,30€" data-en="+organic honey 0.30€  ·  +fresh lemon 0.30€">+αγνό μέλι πελάτης 0,30€  ·  +στυμμένο λεμόνι 0,30€</p>
+
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Απλό (Lipton)" data-en="Plain Tea (Lipton)">Τσάι Απλό (Lipton)</div></div><div class="item-right"><span class="item-price">3,80 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Πράσινο" data-en="Green Tea">Τσάι Πράσινο</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Του Βουνού" data-en="Mountain Tea">Τσάι Του Βουνού</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Φασκόμηλο" data-en="Sage">Φασκόμηλο</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Χαμομήλι" data-en="Chamomile">Χαμομήλι</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Κεϋλλάνης" data-en="Ceylon Tea">Τσάι Κεϋλλάνης</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr='Τσάι "Φρούτα του Δάσους"' data-en='"Forest Fruits" Tea'>Τσάι "Φρούτα του Δάσους"</div><div class="item-desc" data-gr="Τσάι Πράσινο · Φράουλα · Ανανάς · Βατόμουρο · Φραγκοστάφυλλο" data-en="Green Tea · Strawberry · Pineapple · Blackberry · Redcurrant">Τσάι Πράσινο · Φράουλα · Ανανάς · Βατόμουρο · Φραγκοστάφυλλο</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Πρωινό Ξύπνημα" data-en='"Morning Wake-Up" Tea'>Τσάι Πρωινό Ξύπνημα</div><div class="item-desc" data-gr="Sencha · Bancha · Ηλίανθος · Μάνγκο · Κενταύριο · Άνθος Λωτού" data-en="Sencha · Bancha · Sunflower · Mango · Centaury · Lotus Blossom">Sencha · Bancha · Ηλίανθος · Μάνγκο · Κενταύριο · Άνθος Λωτού</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Καραμέλα" data-en='"Caramel" Tea'>Τσάι Καραμέλα</div><div class="item-desc" data-gr="Τσάι pu erch με ηλίανθο και κομμάτια καραμέλας" data-en="Pu-erh tea with sunflower and caramel pieces">Τσάι pu erch με ηλίανθο και κομμάτια καραμέλας</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Μπαχαρικών" data-en="Spice Tea">Τσάι Μπαχαρικών</div><div class="item-desc" data-gr="Μαύρο Κένυας · κανέλα · γλυκάνισο · γαρύφαλλο · κάρδαμο · πιπερόριζα · κόλιανδρο · μαύρο πιπέρι · ρόζ πιπέρι & αρωματικές ύλες" data-en="Kenya black tea · cinnamon · anise · clove · cardamom · ginger · coriander · black pepper · pink pepper & aromatics">Μαύρο Κένυας · κανέλα · γλυκάνισο · γαρύφαλλο · κάρδαμο · πιπερόριζα · κόλιανδρο · μαύρο πιπέρι · ρόζ πιπέρι</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr='Τσάι "Απογευματινό"' data-en='"Afternoon" Tea'>Τσάι "Απογευματινό"</div><div class="item-desc" data-gr="Χωρίς τεΐνη · ζίντζερ · φύλλα φουντουκιάς · αγριοτριανταφυλλιά · λεμονόχορτο · πέταλα αραβοσίτου" data-en="Caffeine-free · ginger · hazelnut leaves · wild rose · lemongrass · corn petals">Χωρίς τεΐνη · ζίντζερ · φύλλα φουντουκιάς · λεμονόχορτο · πέταλα αραβοσίτου</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr='Τσάι "Ανθισμένη Αγκαλιά"' data-en='"Blooming Embrace" Tea'>Τσάι "Ανθισμένη Αγκαλιά"</div><div class="item-desc" data-gr="Πράσινο Τσάι · κανέλα · μήλο · φλούδα & άνθη πορτοκαλιού" data-en="Green Tea · cinnamon · apple · orange peel & blossoms">Πράσινο Τσάι · κανέλα · μήλο · φλούδα & άνθη πορτοκαλιού</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Τσάι Τρωικός Πόλεμος" data-en='"Trojan War" Tea'>Τσάι Τρωικός Πόλεμος</div><div class="item-desc" data-gr="Κανέλλα · κάρδαμο · μήλο · πορτοκάλι · ρόζ πιπέρι" data-en="Cinnamon · cardamom · apple · orange · pink pepper">Κανέλλα · κάρδαμο · μήλο · πορτοκάλι · ρόζ πιπέρι</div></div><div class="item-right"><span class="item-price">4,10 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Τσάι — Κρύο" data-en="Iced Tea">Τσάι — Κρύο</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Arizona</div><div class="item-desc">(Blueberry · Πράσινο · Περγαμόντο)</div></div><div class="item-right"><span class="item-price">—</span></div></div>
+  </div>
+
+  <!-- ══════════════ BEER ══════════════ -->
+  <div id="beer" class="menu-section">
+    <div class="sub-header"><h2 data-gr="Μπίρες" data-en="Beers">Μπίρες</h2></div>
+    <p class="sub-note" data-gr="Μπίρες από 100% ελληνικό κριθάρι" data-en="Beers from 100% Greek barley">Μπίρες από 100% ελληνικό κριθάρι</p>
+
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Heineken 330ml "LAGER"</div></div><div class="item-right"><span class="item-price">5,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="ΝΥΜΦΗ 330ml" data-en="NYMFI 330ml">ΝΥΜΦΗ 330ml</div></div><div class="item-right"><span class="item-price">4,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Heineken Draught 400ml</div></div><div class="item-right"><span class="item-price">4,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Heineken 0% 330ml</div></div><div class="item-right"><span class="item-price">4,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Άλφα WEISS 500ml</div></div><div class="item-right"><span class="item-price">5,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">ΜΑΜΟΣ 500ml</div></div><div class="item-right"><span class="item-price">5,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Amstel 330ml "LAGER"</div></div><div class="item-right"><span class="item-price">4,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Amstel Radler Lemon 330ml</div></div><div class="item-right"><span class="item-price">4,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Alfa Retro</div></div><div class="item-right"><span class="item-price">4,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Sol 330ml "LAGER"</div></div><div class="item-right"><span class="item-price">5,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Fischer 330ml "PILS"</div></div><div class="item-right"><span class="item-price">4,20 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Kaiser 330ml</div></div><div class="item-right"><span class="item-price">4,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Paulaner Weiss 500ml</div></div><div class="item-right"><span class="item-price">6,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Lagunitas IPA</div></div><div class="item-right"><span class="item-price">5,50 €</span></div></div>
+  </div>
+
+  <!-- ══════════════ WINE ══════════════ -->
+  <div id="wine" class="menu-section">
+
+    <div class="sub-header"><h2 data-gr="Αφρώδη Κρασιά" data-en="Sparkling Wines">Αφρώδη Κρασιά</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr">Moscato d'Asti</div></div><div class="item-right"><span class="item-price">18,00 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Ποτήρια" data-en="By the Glass">Ποτήρια</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Σαγκρία" data-en="Sangria">Σαγκρία</div></div><div class="item-right"><span class="item-price">5,00 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Λευκά" data-en="White Wines">Λευκά</h2></div>
+    <div class="item">
+      <div class="item-left">
+        <div class="item-name item-name-gr">«ΜΕΘΕΑ» — Κτήμα Βρινιώτη</div>
+        <div class="item-desc" data-gr="Ποικιλία: Αηδάνι Μονεμβασιά · Έντονα αρώματα Φρούτων · Συνοδεύεται με μυζηθροπιτάκια" data-en="Variety: Aidani Monemvasia · Intense fruit aromas · Served with cream cheese pies">Ποικιλία: Αηδάνι Μονεμβασιά · Έντονα αρώματα Φρούτων · Συνοδεύεται με μυζηθροπιτάκια</div>
+      </div>
+      <div class="item-right">
+        <div class="item-price-multi">
+          <div><span class="price-tag" data-gr="Ποτήρι" data-en="Glass">Ποτήρι</span> <span class="price-val">4,50 €</span></div>
+          <div><span class="price-tag" data-gr="Φιάλη" data-en="Bottle">Φιάλη</span> <span class="price-val">18,00 €</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-left">
+        <div class="item-name item-name-gr">«ΙΑΜΑ» — Κτήμα Βρινιώτη</div>
+        <div class="item-desc" data-gr="Ποικιλία: Ασύρτικο Μαλαγουζιά · Αρώματα εσπεριδοειδών & Ροδάκινου" data-en="Variety: Assyrtiko Malagousia · Citrus & Peach aromas">Ποικιλία: Ασύρτικο Μαλαγουζιά · Αρώματα εσπεριδοειδών & Ροδάκινου</div>
+      </div>
+      <div class="item-right">
+        <div class="item-price-multi">
+          <div><span class="price-tag" data-gr="Ποτήρι" data-en="Glass">Ποτήρι</span> <span class="price-val">5,00 €</span></div>
+          <div><span class="price-tag" data-gr="Φιάλη" data-en="Bottle">Φιάλη</span> <span class="price-val">21,00 €</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Κόκκινα" data-en="Red Wines">Κόκκινα</h2></div>
+    <div class="item">
+      <div class="item-left">
+        <div class="item-name item-name-gr">«ΜΕΘΕΑ» — ΚΤΗΜΑ ΒΡΙΝΙΩΤΗ</div>
+        <div class="item-desc" data-gr="Ποικιλία: Merlot Μανδηλαριά · Αρώματα μικρών κόκκινων φρούτων · Συνοδεύεται με μυζηθροπιτάκια" data-en="Variety: Merlot Mandilaria · Small red fruit aromas · Served with cream cheese pies">Ποικιλία: Merlot Μανδηλαριά · Αρώματα μικρών κόκκινων φρούτων · Συνοδεύεται με μυζηθροπιτάκια</div>
+      </div>
+      <div class="item-right">
+        <div class="item-price-multi">
+          <div><span class="price-tag" data-gr="Ποτήρι" data-en="Glass">Ποτήρι</span> <span class="price-val">5,00 €</span></div>
+          <div><span class="price-tag" data-gr="Φιάλη" data-en="Bottle">Φιάλη</span> <span class="price-val">21,00 €</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Ροζέ" data-en="Rosé Wines">Ροζέ</h2></div>
+    <div class="item">
+      <div class="item-left">
+        <div class="item-name item-name-gr">«ΙΑΜΑ» — ΚΤΗΜΑ ΒΡΙΝΙΩΤΗ</div>
+        <div class="item-desc" data-gr="Ποικιλία: Βραδυανό · Έντονα αρώματα κερασιού & φράουλας" data-en="Variety: Vradiano · Intense cherry & strawberry aromas">Ποικιλία: Βραδυανό · Έντονα αρώματα κερασιού & φράουλας</div>
+      </div>
+      <div class="item-right">
+        <div class="item-price-multi">
+          <div><span class="price-tag" data-gr="Ποτήρι" data-en="Glass">Ποτήρι</span> <span class="price-val">5,50 €</span></div>
+          <div><span class="price-tag" data-gr="Φιάλη" data-en="Bottle">Φιάλη</span> <span class="price-val">25,00 €</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ COCKTAILS ══════════════ -->
+  <div id="cocktails" class="menu-section">
+
+    <div class="sub-header"><h2>Cocktails</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name">NEGRONI</div><div class="item-desc">Gin · Campari · Vermouth</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">HUGO (ST.GERMAIN)</div><div class="item-desc" data-gr="Prosecco · Σόδα · Λικέρ Elderflower" data-en="Prosecco · Soda · Elderflower Liqueur">Prosecco · Σόδα · Λικέρ Elderflower</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">APEROL-CAMPARI SPRITZ</div><div class="item-desc">Aperol / Campari · Prosecco</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">MAI-TAI</div><div class="item-desc" data-gr="Ρούμι · Ανανάς · Lime · Λικέρ Πορτοκαλιού · Σιρόπι Αμυγδάλου" data-en="Rum · Pineapple · Lime · Orange Liqueur · Almond Syrup">Ρούμι · Ανανάς · Lime · Λικέρ Πορτοκαλιού · Σιρόπι Αμυγδάλου</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">MOJITO</div><div class="item-desc" data-gr="Ρούμι · Lime · Αγαύη · Δυόσμος" data-en="Rum · Lime · Agave · Mint">Ρούμι · Lime · Αγαύη · Δυόσμος</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">MARGARITA</div><div class="item-desc" data-gr="Τεκίλα · Lime · Λικέρ Πορτοκαλιού" data-en="Tequila · Lime · Orange Liqueur">Τεκίλα · Lime · Λικέρ Πορτοκαλιού</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">PALOMA</div><div class="item-desc" data-gr="Τεκίλα · Lime · Αγαύη" data-en="Tequila · Lime · Agave">Τεκίλα · Lime · Αγαύη</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">APPLE MARTINI</div><div class="item-desc" data-gr="Vodka · Lime · Αγαύη · Λικέρ Μήλου" data-en="Vodka · Lime · Agave · Apple Liqueur">Vodka · Lime · Αγαύη · Λικέρ Μήλου</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">MED</div><div class="item-desc" data-gr="Gin · Μαστίχα · Lime · Αγαύη · Βασιλικός" data-en="Gin · Mastic · Lime · Agave · Basil">Gin · Μαστίχα · Lime · Αγαύη · Βασιλικός</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2>Mocktails</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name">PEACH WAVE</div><div class="item-desc">Gin 0% · Ginger · Peach Puree</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">MOJITO VIRGIN</div><div class="item-desc" data-gr="Ρούμι 0% · Lime · Δυόσμος · Σιρόπι Βανίλιας" data-en="Rum 0% · Lime · Mint · Vanilla Syrup">Ρούμι 0% · Lime · Δυόσμος · Σιρόπι Βανίλιας</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Ουίσκι (75ml)" data-en="Whiskys (75ml)">Whiskys (Ουίσκι) 75ml</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name">Premium</div><div class="item-desc">Drambuie · Jack Daniel's · Dimple · Chivas · Johnnie Black</div></div><div class="item-right"><span class="item-price">9,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Special</div><div class="item-desc">Cardhu · Tullamore Dew</div></div><div class="item-right"><span class="item-price">7,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Simple</div><div class="item-desc">Johnnie Red · Haig · Cutty Shark · Famous Grouse · Jameson · Dewar's · Grant's</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Βότκα (75ml)" data-en="Vodka (75ml)">Vodka (Βότκα) 75ml</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name">Simple</div><div class="item-desc">Absolut · Stolichnaya · Ursus Red</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Special</div><div class="item-desc">Belvedere</div></div><div class="item-right"><span class="item-price">10,50 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Ρούμι (75ml)" data-en="Rums (75ml)">Rums (Ρούμι) 75ml</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name">Bacardi</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Havana</div></div><div class="item-right"><span class="item-price">9,00 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Άλλα Αλκοολούχα" data-en="Other Spirits">Άλλα Αλκοολούχα</h2></div>
+    <div class="item"><div class="item-left"><div class="item-name">Campari</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Jose Cuervo Especial <span style="opacity:0.6;font-size:0.82rem">(Κίτρινη / Λευκή)</span></div></div><div class="item-right"><span class="item-price">9,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Jose Cuervo Black</div></div><div class="item-right"><span class="item-price">9,50 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Gordon's Gin</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Tanqueray Gin</div></div><div class="item-right"><span class="item-price">8,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Tanqueray Gin 0% Alcohol</div></div><div class="item-right"><span class="item-price">8,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Hendrick's</div></div><div class="item-right"><span class="item-price">10,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Bailey's</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Disaronno Amaretto</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Martini</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Metaxa 3</div></div><div class="item-right"><span class="item-price">6,00 €</span></div></div>
+    <div class="item"><div class="item-left"><div class="item-name">Metaxa 5</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+
+    <div class="sub-header" style="margin-top:32px"><h2 data-gr="Αποστάγματα" data-en="Spirits">Αποστάγματα</h2></div>
+    <div class="item">
+      <div class="item-left">
+        <div class="item-name item-name-gr" data-gr="Ούζο" data-en="Ouzo">Ούζο</div>
+        <div class="item-desc" data-gr="Συνοδεύεται με μεζέ" data-en="Served with mezze">Συνοδεύεται με μεζέ</div>
+      </div>
+      <div class="item-right">
+        <div class="item-price-multi">
+          <div><span class="price-tag" data-gr="Ποτήρι" data-en="Glass">Ποτήρι</span> <span class="price-val">5,00 €</span></div>
+          <div><span class="price-tag" data-gr="Καραφάκι" data-en="Carafe">Καραφάκι</span> <span class="price-val">8,00 €</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="item">
+      <div class="item-left">
+        <div class="item-name item-name-gr" data-gr="Τσίπουρο (Καραφάκι)" data-en="Tsipouro (Carafe)">Τσίπουρο (Καραφάκι)</div>
+        <div class="item-desc" data-gr="Συνοδεύεται με μεζέ" data-en="Served with mezze">Συνοδεύεται με μεζέ</div>
+      </div>
+      <div class="item-right"><span class="item-price">5,50 €</span></div>
+    </div>
+    <div class="item"><div class="item-left"><div class="item-name item-name-gr" data-gr="Ρακόμελο (Καραφάκι)" data-en="Rakomelo (Carafe)">Ρακόμελο (Καραφάκι)</div></div><div class="item-right"><span class="item-price">7,00 €</span></div></div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <span data-gr="ARŌMA CAFE · Τιμές συμπεριλαμβάνουν ΦΠΑ" data-en="ARŌMA CAFE · Prices include VAT">ARŌMA CAFE · Τιμές συμπεριλαμβάνουν ΦΠΑ</span>
+</footer>
+
+<script>
+  let currentLang = 'gr';
+
+  function setLang(lang, btn) {
+    currentLang = lang;
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // Update all translatable elements
+    document.querySelectorAll('[data-gr]').forEach(el => {
+      const val = el.getAttribute('data-' + lang);
+      if (val) el.textContent = val;
+    });
+    // Update category buttons
+    document.querySelectorAll('.cat-btn').forEach(b => {
+      const val = b.getAttribute('data-' + lang);
+      if (val) b.textContent = val;
+    });
+  }
+
+  function showCat(id, btn) {
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-section').forEach(s => s.classList.remove('visible'));
+    document.getElementById(id).classList.add('visible');
+  }
+</script>
+</body>
+</html>
